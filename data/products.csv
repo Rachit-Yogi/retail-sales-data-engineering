@@ -1,0 +1,101 @@
+product_id,product_name,category,brand,price,stock_quantity
+P0001,boAt Smartwatch Edge,Electronics,boAt,2999.00,207
+P0002,Xiaomi Smartphone Lite,Electronics,Xiaomi,24899.00,162
+P0003,Noise Smartwatch Ultra,Electronics,Noise,6599.00,424
+P0004,Xiaomi Power Bank Edge,Electronics,Xiaomi,799.00,316
+P0005,boAt Power Bank Max,Electronics,boAt,1699.00,369
+P0006,Samsung Smartphone Ultra,Electronics,Samsung,42899.00,162
+P0007,Realme Smartphone Edge,Electronics,Realme,36299.00,452
+P0008,Samsung Wireless Earbuds Ultra,Electronics,Samsung,4199.00,135
+P0009,Asus Laptop Essential,Electronics,Asus,34199.00,183
+P0010,Noise Smartwatch Prime,Electronics,Noise,3499.00,397
+P0011,boAt Smartwatch Essential,Electronics,boAt,1699.00,38
+P0012,boAt Smartwatch Select,Electronics,boAt,5899.00,1
+P0013,OnePlus Wireless Earbuds Classic,Electronics,OnePlus,1299.00,65
+P0014,Xiaomi Bluetooth Speaker Essential,Electronics,Xiaomi,4599.00,133
+P0015,Samsung Smartphone Prime,Electronics,Samsung,42399.00,212
+P0016,JBL Bluetooth Speaker Essential,Electronics,JBL,2999.00,486
+P0017,Dell Laptop Air,Electronics,Dell,55799.00,430
+P0018,Xiaomi Smartphone Max,Electronics,Xiaomi,22399.00,428
+P0019,Wrangler Slim Fit Jeans Select,Fashion,Wrangler,1499.00,489
+P0020,Fabindia Silk Saree Lite,Fashion,Fabindia,2999.00,15
+P0021,Allen Solly Formal Shirt Air,Fashion,Allen Solly,1099.00,340
+P0022,Van Heusen Formal Shirt Max,Fashion,Van Heusen,1399.00,132
+P0023,Adidas Running Shoes Plus,Fashion,Adidas,3599.00,359
+P0024,Peter England Formal Shirt Pro,Fashion,Peter England,1799.00,427
+P0025,Levi's Slim Fit Jeans Classic,Fashion,Levi's,1899.00,450
+P0026,Fabindia Silk Saree Prime,Fashion,Fabindia,1599.00,247
+P0027,Puma Casual T-Shirt Air,Fashion,Puma,499.00,374
+P0028,Spykar Slim Fit Jeans Select,Fashion,Spykar,2499.00,469
+P0029,Fabindia Cotton Kurta Max,Fashion,Fabindia,2499.00,357
+P0030,Adidas Running Shoes Prime,Fashion,Adidas,3799.00,81
+P0031,Biba Silk Saree Ultra,Fashion,Biba,4099.00,89
+P0032,Puma Running Shoes Classic,Fashion,Puma,2699.00,464
+P0033,Levi's Slim Fit Jeans Essential,Fashion,Levi's,1599.00,54
+P0034,Puma Running Shoes Ultra,Fashion,Puma,2799.00,16
+P0035,Levi's Slim Fit Jeans Select,Fashion,Levi's,1999.00,189
+P0036,Allen Solly Casual T-Shirt Max,Fashion,Allen Solly,499.00,164
+P0037,Prestige Non-Stick Tawa Lite,Home & Kitchen,Prestige,1499.00,101
+P0038,Hawkins Non-Stick Tawa Max,Home & Kitchen,Hawkins,1199.00,465
+P0039,Bajaj Electric Kettle Essential,Home & Kitchen,Bajaj,1899.00,157
+P0040,Pigeon Pressure Cooker Air,Home & Kitchen,Pigeon,3299.00,422
+P0041,Philips Mixer Grinder Pro,Home & Kitchen,Philips,5199.00,384
+P0042,Philips Electric Kettle Classic,Home & Kitchen,Philips,799.00,465
+P0043,Prestige Air Fryer Neo,Home & Kitchen,Prestige,3999.00,385
+P0044,Pigeon Pressure Cooker Ultra,Home & Kitchen,Pigeon,2999.00,402
+P0045,Pigeon Non-Stick Tawa Select,Home & Kitchen,Pigeon,599.00,376
+P0046,Prestige Mixer Grinder Max,Home & Kitchen,Prestige,2199.00,330
+P0047,Milton Water Bottle Set Plus,Home & Kitchen,Milton,699.00,426
+P0048,Milton Water Bottle Set Select,Home & Kitchen,Milton,499.00,431
+P0049,Philips Electric Kettle Air,Home & Kitchen,Philips,1299.00,251
+P0050,Milton Water Bottle Set Max,Home & Kitchen,Milton,399.00,251
+P0051,Bajaj Electric Kettle Edge,Home & Kitchen,Bajaj,1299.00,283
+P0052,Mamaearth Hair Oil Essential,Beauty & Personal Care,Mamaearth,499.00,128
+P0053,Nivea Face Wash Neo,Beauty & Personal Care,Nivea,399.00,484
+P0054,Himalaya Face Wash Essential,Beauty & Personal Care,Himalaya,199.00,263
+P0055,Biotique Moisturiser Plus,Beauty & Personal Care,Biotique,399.00,292
+P0056,Nivea Face Wash Essential,Beauty & Personal Care,Nivea,299.00,57
+P0057,Mamaearth Face Wash Edge,Beauty & Personal Care,Mamaearth,399.00,6
+P0058,Mamaearth Face Wash Prime,Beauty & Personal Care,Mamaearth,199.00,34
+P0059,Mamaearth Sunscreen SPF 50 Pro,Beauty & Personal Care,Mamaearth,899.00,130
+P0060,Lakme Lipstick Lite,Beauty & Personal Care,Lakme,499.00,60
+P0061,Biotique Hair Oil Air,Beauty & Personal Care,Biotique,299.00,235
+P0062,Nivea Face Wash Pro,Beauty & Personal Care,Nivea,399.00,382
+P0063,Parachute Hair Oil Select,Beauty & Personal Care,Parachute,299.00,386
+P0064,Cosco Skipping Rope Pro,Sports & Fitness,Cosco,199.00,292
+P0065,Cosco Skipping Rope Essential,Sports & Fitness,Cosco,299.00,163
+P0066,MRF Cricket Bat Neo,Sports & Fitness,MRF,3599.00,154
+P0067,Decathlon Yoga Mat Select,Sports & Fitness,Decathlon,799.00,239
+P0068,Cosco Football Classic,Sports & Fitness,Cosco,499.00,58
+P0069,Nivia Football Max,Sports & Fitness,Nivia,1399.00,223
+P0070,Decathlon Yoga Mat Essential,Sports & Fitness,Decathlon,1499.00,201
+P0071,Boldfit Skipping Rope Pro,Sports & Fitness,Boldfit,299.00,470
+P0072,MRF Cricket Bat Prime,Sports & Fitness,MRF,2899.00,418
+P0073,Boldfit Yoga Mat Max,Sports & Fitness,Boldfit,799.00,332
+P0074,Arihant Exam Guide Lite,Books,Arihant,499.00,153
+P0075,Penguin Self-Help Book Max,Books,Penguin,399.00,347
+P0076,Jaico Self-Help Book Ultra,Books,Jaico,399.00,145
+P0077,Penguin Self-Help Book Essential,Books,Penguin,499.00,61
+P0078,Penguin Children's Storybook Ultra,Books,Penguin,199.00,356
+P0079,McGraw Hill Exam Guide Air,Books,McGraw Hill,899.00,401
+P0080,Arihant Exam Guide Pro,Books,Arihant,599.00,15
+P0081,Rupa Fiction Paperback Ultra,Books,Rupa,399.00,40
+P0082,Jaico Self-Help Book Select,Books,Jaico,499.00,464
+P0083,HarperCollins Self-Help Book Ultra,Books,HarperCollins,599.00,262
+P0084,Amul Ghee 1L Classic,Grocery,Amul,699.00,355
+P0085,Aashirvaad Atta 10kg Select,Grocery,Aashirvaad,599.00,244
+P0086,Fortune Sunflower Oil 1L Lite,Grocery,Fortune,199.00,352
+P0087,Tata Assam Tea 500g Lite,Grocery,Tata,199.00,247
+P0088,Patanjali Ghee 1L Ultra,Grocery,Patanjali,599.00,137
+P0089,Aashirvaad Atta 10kg Essential,Grocery,Aashirvaad,599.00,293
+P0090,Tata Assam Tea 500g Plus,Grocery,Tata,299.00,347
+P0091,India Gate Basmati Rice 5kg Air,Grocery,India Gate,499.00,450
+P0092,Daawat Basmati Rice 5kg Air,Grocery,Daawat,999.00,156
+P0093,Funskool Jigsaw Puzzle 500 pcs Neo,Toys,Funskool,599.00,437
+P0094,Hasbro Board Game Plus,Toys,Hasbro,1299.00,280
+P0095,Hasbro Board Game Edge,Toys,Hasbro,1799.00,309
+P0096,Ravensburger Jigsaw Puzzle 500 pcs Classic,Toys,Ravensburger,499.00,1
+P0097,Funskool Building Blocks Set Max,Toys,Funskool,1899.00,137
+P0098,Lego Building Blocks Set Ultra,Toys,Lego,2599.00,308
+P0099,Funskool Jigsaw Puzzle 500 pcs Classic,Toys,Funskool,-499.00,202
+P0100,Hasbro Board Game Max,Toys,Hasbro,0.00,494

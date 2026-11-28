@@ -1,0 +1,7 @@
+# Retail Sales Data Engineering Pipeline - Python dependencies
+# Install with:  pip install -r requirements.txt
+pandas>=2.0
+numpy>=1.24
+Faker>=20.0
+snowflake-connector-python>=3.12
+python-dotenv>=1.0
