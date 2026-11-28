@@ -2,7 +2,7 @@
 
 An end-to-end, beginner-friendly ETL/ELT project: synthetic retail data is generated with Python, loaded into Snowflake through an internal stage, cleaned and validated with SQL, and turned into analytics tables that answer real business questions. Invalid records are never silently dropped: they are quarantined with a reason, and every run writes a data quality report.
 
-> Built as a one-day portfolio project for a Data Engineer campus interview. Everything in the core pipeline runs on a Snowflake free trial. No AWS, Airflow, Databricks or paid tools are required.
+> Everything in the core pipeline runs on a Snowflake free trial. No AWS, Airflow, Databricks or paid tools are required.
 
 ---
 
