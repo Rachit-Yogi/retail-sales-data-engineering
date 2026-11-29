@@ -95,7 +95,7 @@ jobs:
         # Checks syntax only (no style rules). Running the SQL still needs a Snowflake account.
         run: |
           set +e
-          sqlfluff parse --dialect snowflake sql/*.sql sql/optional/*.sql > parse.txt
+          sqlfluff parse --dialect snowflake sql > parse.txt   # one path; scans sql/ and sql/optional/
           code=$?
           grep -n -i -B3 -A6 "unparsable" parse.txt | head -150
           echo "sqlfluff parse exit code: $code"
