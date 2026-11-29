@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopKart Analytics</title>
+  <meta name="description" content="Retail sales dashboard built on a Python + Snowflake data pipeline">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M4 18V9m5 9V5m5 13v-6m5 6V8%27 stroke=%27%23257de0%27 stroke-width=%272.6%27 stroke-linecap=%27round%27 fill=%27none%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <script>
+    // Apply the saved theme before first paint (avoids a flash of the wrong theme)
+    try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V9m5 9V5m5 13v-6m5 6V8" /></svg>
+      <div>
+        <div class="brand-name">ShopKart Analytics</div>
+        <div class="brand-sub">Retail sales pipeline &middot; Python + Snowflake + SQL</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="mode-badge" class="mode-badge" title="">Connecting&hellip;</span>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark mode">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+    <button role="tab" class="tab" id="tab-overview" aria-controls="view-overview" aria-selected="true">Overview</button>
+    <button role="tab" class="tab" id="tab-customers" aria-controls="view-customers" aria-selected="false" tabindex="-1">Customers</button>
+    <button role="tab" class="tab" id="tab-products" aria-controls="view-products" aria-selected="false" tabindex="-1">Products</button>
+    <button role="tab" class="tab" id="tab-quality" aria-controls="view-quality" aria-selected="false" tabindex="-1">Data quality</button>
+  </nav>
+
+  <main id="main">
+    <div id="global-error" class="alert" role="alert" hidden></div>
+
+    <!-- ============================ OVERVIEW ============================ -->
+    <section id="view-overview" class="view" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="kpi-grid" id="kpis" aria-live="polite">
+        <div class="kpi skeleton"></div><div class="kpi skeleton"></div>
+        <div class="kpi skeleton"></div><div class="kpi skeleton"></div>
+      </div>
+
+      <article class="card">
+        <header class="card-head">
+          <div>
+            <h2>Monthly revenue</h2>
+            <p class="card-sub">Completed orders only &mdash; cancelled and returned orders excluded</p>
+          </div>
+          <button class="link-btn" type="button" data-toggle-table="monthly">Show table</button>
+        </header>
+        <div class="chart" id="chart-monthly" role="group" aria-label="Bar chart of revenue per month"></div>
+        <div class="table-wrap" id="table-monthly" hidden></div>
+      </article>
+
+      <div class="grid-2">
+        <article class="card">
+          <header class="card-head"><div><h2>Revenue by category</h2><p class="card-sub">Completed orders</p></div></header>
+          <div class="chart" id="chart-categories" role="group" aria-label="Bar chart of revenue per category"></div>
+        </article>
+        <article class="card">
+          <header class="card-head"><div><h2>Payment methods</h2><p class="card-sub">Share of completed orders</p></div></header>
+          <div class="chart" id="chart-payments" role="group" aria-label="Bar chart of orders per payment method"></div>
+        </article>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <header class="card-head"><div><h2>Top 5 products</h2><p class="card-sub">Ranked by revenue</p></div></header>
+          <div class="table-wrap" id="table-top-products"></div>
+        </article>
+        <article class="card">
+          <header class="card-head"><div><h2>Top cities</h2><p class="card-sub">Revenue from completed orders</p></div></header>
+          <div class="table-wrap" id="table-cities"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================ CUSTOMERS =========================== -->
+    <section id="view-customers" class="view" role="tabpanel" aria-labelledby="tab-customers" hidden>
+      <article class="card">
+        <header class="card-head"><div><h2>Customer segments</h2><p class="card-sub">Platinum &ge; &#8377;2L &middot; Gold &ge; &#8377;75k &middot; Silver &ge; &#8377;20k &middot; Bronze &gt; 0</p></div></header>
+        <div class="chart" id="chart-segments" role="group" aria-label="Bar chart of revenue per customer segment"></div>
+      </article>
+
+      <article class="card">
+        <header class="card-head"><div><h2>Customers</h2><p class="card-sub">Click a row to see the customer's orders</p></div></header>
+        <form class="filters" id="customer-filters" role="search" onsubmit="return false">
+          <label class="field">
+            <span>Search</span>
+            <input type="search" id="customer-search" placeholder="Name, ID or city" maxlength="50" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Segment</span>
+            <select id="customer-segment"><option value="">All segments</option></select>
+          </label>
+        </form>
+        <div class="table-wrap" id="table-customers"></div>
+        <div class="pager" id="customer-pager"></div>
+      </article>
+    </section>
+
+    <!-- ============================ PRODUCTS ============================ -->
+    <section id="view-products" class="view" role="tabpanel" aria-labelledby="tab-products" hidden>
+      <article class="card">
+        <header class="card-head"><div><h2>Product performance</h2><p class="card-sub">Rank = position by revenue; ties share a rank (SQL RANK)</p></div></header>
+        <form class="filters" onsubmit="return false">
+          <label class="field">
+            <span>Category</span>
+            <select id="product-category"><option value="">All categories</option></select>
+          </label>
+          <label class="field">
+            <span>Sort by</span>
+            <select id="product-sort">
+              <option value="rank">Rank</option>
+              <option value="units">Units sold</option>
+              <option value="price">Price</option>
+              <option value="name">Name</option>
+            </select>
+          </label>
+        </form>
+        <div class="table-wrap" id="table-products"></div>
+      </article>
+    </section>
+
+    <!-- ============================ DATA QUALITY ======================== -->
+    <section id="view-quality" class="view" role="tabpanel" aria-labelledby="tab-quality" hidden>
+      <article class="card">
+        <header class="card-head"><div><h2>Pipeline reconciliation</h2><p class="card-sub">Every RAW row is either in the clean layer or in REJECTED_RECORDS</p></div></header>
+        <div class="flow" id="pipeline-flow"></div>
+      </article>
+
+      <article class="card">
+        <header class="card-head">
+          <div><h2>Data quality report</h2><p class="card-sub" id="dq-run">Latest run</p></div>
+          <div class="dq-summary" id="dq-summary"></div>
+        </header>
+        <p class="note">RAW failures are expected: they are the problems found in the source data and handled by cleansing or rejection. Every TRANSFORMED and RECONCILIATION check must pass.</p>
+        <div class="table-wrap" id="table-dq"></div>
+      </article>
+
+      <article class="card">
+        <header class="card-head"><div><h2>Rejected records</h2><p class="card-sub">Quarantined rows with the rule they failed &mdash; nothing is silently deleted</p></div></header>
+        <form class="filters" onsubmit="return false">
+          <label class="field">
+            <span>Reason</span>
+            <select id="reject-reason"><option value="">All reasons</option></select>
+          </label>
+        </form>
+        <div class="table-wrap scroll" id="table-rejected"></div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span id="data-as-of"></span>
+    <span>API: <a href="/api/health">/api/health</a> &middot; <a href="/api/kpis">/api/kpis</a></span>
+  </footer>
+
+  <!-- Customer detail drawer -->
+  <dialog id="customer-dialog" class="drawer" aria-labelledby="drawer-title">
+    <div class="drawer-head">
+      <h2 id="drawer-title">Customer</h2>
+      <button class="icon-btn" type="button" id="drawer-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="drawer-body"></div>
+  </dialog>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+  <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

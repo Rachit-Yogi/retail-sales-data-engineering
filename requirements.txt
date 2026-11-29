@@ -5,3 +5,7 @@ numpy>=1.24
 Faker>=20.0
 snowflake-connector-python>=3.12
 python-dotenv>=1.0
+
+# Web application (webapp/) and its tests
+Flask>=3.0
+pytest>=8.0

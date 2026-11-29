@@ -6,7 +6,7 @@ Use this file the night before and the morning of the interview. Learn the pitch
 
 ## 30-second elevator pitch
 
-> "I built an end-to-end retail sales data pipeline using Python, Snowflake and SQL. Python generates realistic synthetic data — 1,000 customers, 100 products and 10,000 orders — and loads it into Snowflake through an internal stage with COPY INTO. In Snowflake I organised the data into RAW, TRANSFORMED and ANALYTICS layers. The SQL cleans and de-duplicates the data, rejects invalid records into a quarantine table instead of deleting them, writes a data quality report, and builds analytics tables like monthly sales and product rankings. It found and isolated all 45 bad orders I'd planted, and every revenue figure reconciles back to the source."
+> "I built an end-to-end retail sales data pipeline using Python, Snowflake and SQL. Python generates realistic synthetic data — 1,000 customers, 100 products and 10,000 orders — and loads it into Snowflake through an internal stage with COPY INTO. In Snowflake I organised the data into RAW, TRANSFORMED and ANALYTICS layers. The SQL cleans and de-duplicates the data, rejects invalid records into a quarantine table instead of deleting them, writes a data quality report, and builds analytics tables like monthly sales and product rankings. It found and isolated all 45 bad orders I'd planted, and every revenue figure reconciles back to the source. On top of the warehouse I built a full-stack dashboard — a Flask REST API and an HTML/JavaScript frontend — so business users can explore revenue, customers, products and data quality."
 
 ## 2-minute project explanation
 
@@ -19,6 +19,8 @@ Use this file the night before and the morning of the interview. Learn the pitch
 > **Transformation and quality.** "RAW keeps the data exactly as received. In the TRANSFORMED layer I use CTEs: first cleanse — trim, standardise case, default blank payments to 'Unknown' — then number duplicates with ROW_NUMBER, then a CASE expression assigns each row a rejection reason. Valid rows go into a star schema — an orders fact table with customer and product dimensions — and invalid rows go to a REJECTED_RECORDS table with the reason and the full row as JSON. A data quality script runs 27 checks across raw, clean and reconciliation layers into a DATA_QUALITY_REPORT table. The key result is that 10,000 raw orders equal 9,955 clean plus 45 rejected — nothing is lost."
 >
 > **Analytics.** "Finally I build CUSTOMER_SALES_SUMMARY, PRODUCT_PERFORMANCE with RANK window functions, and a MONTHLY_SALES view with month-over-month growth, excluding cancelled and returned orders from revenue. That showed, for example, that November is the peak month and Electronics drives about three-quarters of revenue. I also built an optional incremental load with MERGE and an audit log, and verified every number against an independent Pandas calculation."
+>
+> **Full stack.** "To make it usable, I added a Flask REST API with 14 read-only endpoints that query the ANALYTICS layer with parameterised SQL, and a dashboard in plain HTML, CSS and JavaScript with KPI tiles, charts, customer search with drill-down, and the live data quality report. The API sits behind a data-source interface, so it can read Snowflake or — in demo mode — the local CSVs with the same rules, which also let me write 18 automated tests that run without a Snowflake account."
 
 **Likely follow-ups after the pitch:** *Why Snowflake? Why keep RAW? How do you handle duplicates? What happens if the job runs twice? How would you productionise it?* — all answered below.
 
@@ -271,6 +273,20 @@ FROM TRANSFORMED.ORDERS;
 
 ---
 
+## F. Full-stack web app (quick answers)
+
+Detailed answers with examples are in **WEBAPP_GUIDE.md §7**. The short versions:
+
+| Question | Short answer |
+|---|---|
+| Why Flask? | Small, explicit framework; a read-only JSON API + one page doesn't need Django's ORM/admin. |
+| How do you stop SQL injection? | Bound parameters for every user value; sort column from a whitelist; invalid input → HTTP 400. |
+| How does the frontend get data? | `fetch('/api/...')` returns JSON; `app.js` builds tables with `textContent` (XSS-safe) and SVG charts. |
+| Why a demo mode? | The API depends on an interface, not on Snowflake; demo mode applies the same rules to the CSVs, so the app and its tests run anywhere. |
+| How would it scale? | Stateless API → more instances behind Gunicorn/a load balancer; shared cache (Redis); pre-aggregated ANALYTICS tables keep queries small. |
+| What if Snowflake is down? | One automatic reconnect, then HTTP 503 with a generic message; details logged server-side. |
+| How is it tested? | 18 pytest tests with Flask's test client: numbers, pagination, filters, 400/404 responses. |
+
 ## Numbers to remember
 
 | Fact | Value |
@@ -286,6 +302,7 @@ FROM TRANSFORMED.ORDERS;
 | Top category | Electronics (~75% of revenue) |
 | Quality checks per run | 27 |
 | Customers who never ordered | 84 |
+| API endpoints / tests | 14 / 18 |
 
 ## Tips for the interview
 
