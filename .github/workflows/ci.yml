@@ -25,9 +25,9 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
           cache: pip
@@ -85,8 +85,8 @@ jobs:
     name: Snowflake SQL parses
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Install SQLFluff
@@ -94,19 +94,24 @@ jobs:
       - name: Parse every script with the Snowflake dialect
         # Checks syntax only (no style rules). Running the SQL still needs a Snowflake account.
         run: |
-          set +e
-          sqlfluff parse --dialect snowflake sql > parse.txt   # one path; scans sql/ and sql/optional/
-          code=$?
-          grep -n -i -B3 -A6 "unparsable" parse.txt | head -150
-          echo "sqlfluff parse exit code: $code"
-          exit $code
+          failed=0
+          for f in sql/*.sql sql/optional/*.sql; do
+            if sqlfluff parse --dialect snowflake "$f" > parse.txt 2>&1; then
+              echo "PASS  $f"
+            else
+              echo "FAIL  $f"
+              grep -n -i -B3 -A6 "unparsable" parse.txt | head -60
+              failed=1
+            fi
+          done
+          exit $failed
 
   javascript:
     name: Frontend JavaScript syntax
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: "20"
       - run: |
