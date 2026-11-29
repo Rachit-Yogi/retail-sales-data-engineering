@@ -1,6 +1,10 @@
 # Retail Sales Data Engineering Pipeline using Python, Snowflake and SQL
 
-An end-to-end, beginner-friendly ETL/ELT project: synthetic retail data is generated with Python, loaded into Snowflake through an internal stage, cleaned and validated with SQL, and turned into analytics tables that answer real business questions. Invalid records are never silently dropped: they are quarantined with a reason, and every run writes a data quality report.
+**+ ShopKart Analytics — a full-stack Flask dashboard on top of the warehouse**
+
+An end-to-end, beginner-friendly ETL/ELT project: synthetic retail data is generated with Python, loaded into Snowflake through an internal stage, cleaned and validated with SQL, and turned into analytics tables that answer real business questions. Invalid records are never silently dropped: they are quarantined with a reason, and every run writes a data quality report. A full-stack web app (Flask REST API + HTML/JS dashboard) then serves the results to business users.
+
+![ShopKart Analytics dashboard](screenshots/dashboard_overview.png)
 
 > Everything in the core pipeline runs on a Snowflake free trial. No AWS, Airflow, Databricks or paid tools are required.
 
@@ -24,7 +28,8 @@ Management wants trustworthy answers to questions such as:
 4. Cleanse, de-duplicate and validate in a **TRANSFORMED** layer; quarantine bad rows in `REJECTED_RECORDS`.
 5. Record every quality check in `DATA_QUALITY_REPORT` and reconcile row counts end to end.
 6. Publish business-ready objects in an **ANALYTICS** layer and answer business questions with SQL.
-7. *(Optional)* Demonstrate an incremental load with `MERGE` and audit logging.
+7. Serve the results through a **full-stack web app**: a Flask REST API and an interactive dashboard (works with Snowflake, or with the local CSVs in demo mode).
+8. *(Optional)* Demonstrate an incremental load with `MERGE` and audit logging.
 
 ## 3. Technology stack
 
@@ -34,6 +39,9 @@ Management wants trustworthy answers to questions such as:
 | Ingestion | snowflake-connector-python, python-dotenv | `PUT` + `COPY INTO`, credentials from `.env` |
 | Warehouse | Snowflake (free trial) | Storage, compute (XSMALL warehouse), internal stage |
 | Transformation | Snowflake SQL | CTEs, joins, window functions, CASE, MERGE |
+| Backend | Flask (Python) | Read-only REST API, input validation, JSON |
+| Frontend | HTML, CSS, vanilla JavaScript, SVG charts | Dashboard: KPIs, charts, drill-down tables, dark mode, mobile |
+| Testing | pytest | 18 API tests (demo mode) |
 | Version control | Git, GitHub | Source control and portfolio |
 | Optional | SnowSQL / Snowflake CLI | Command-line `PUT` (not required) |
 
@@ -67,9 +75,16 @@ flowchart LR
     RAW -. "invalid rows + reason" .-> REJ
     TR -- "06: quality checks" --> DQ
     TR -- "07: aggregate, rank" --> AN
+
+    subgraph WEB["Full-stack web app (webapp/)"]
+        API["Flask REST API<br/>/api/kpis, /api/customers, ..."] --> UI["Dashboard<br/>HTML/CSS/JS + SVG charts"]
+    end
+    AN -- "SELECT (live mode)" --> API
+    TR -- "SELECT (live mode)" --> API
+    CSV -. "demo mode: same rules in Pandas" .-> API
 ```
 
-**Flow in one sentence:** CSV files → internal stage → RAW (as-is) → TRANSFORMED (clean star schema + rejects + quality report) → ANALYTICS (business tables).
+**Flow in one sentence:** CSV files → internal stage → RAW (as-is) → TRANSFORMED (clean star schema + rejects + quality report) → ANALYTICS (business tables) → Flask API → browser dashboard.
 
 ## 5. Dataset details
 
@@ -108,6 +123,8 @@ A full data dictionary (every column, type and purpose) is in [documentation/PRO
 - **Data quality report** with 27 checks across RAW, TRANSFORMED and reconciliation layers, kept as history.
 - **Business analytics**: customer segmentation, product and category rankings, month-over-month growth, cancellation analysis, re-engagement list.
 - **Reconciliation tests** proving raw = clean + rejected and that all analytics objects agree on revenue.
+- **Full-stack dashboard**: Flask REST API (14 endpoints, parameterised SQL, input validation, 60 s cache) and a dependency-free HTML/JS frontend with KPI tiles, charts with tooltips and table views, customer search and drill-down, product rankings and the live data quality report. Light/dark mode, keyboard accessible, works on phones. See [documentation/WEBAPP_GUIDE.md](documentation/WEBAPP_GUIDE.md).
+- **Demo mode**: the app runs without Snowflake by applying the same business rules to the CSVs in Pandas — ideal for an interview laptop with no internet.
 - *(Optional)* **Incremental MERGE** with three layers of duplicate prevention and an audit log.
 
 ## 7. Folder structure
@@ -136,8 +153,17 @@ retail-sales-data-engineering/
 │   ├── PROJECT_GUIDE.md          step-by-step build + test handbook
 │   ├── CONCEPTS_EXPLAINED.md     every concept explained simply
 │   ├── INTERVIEW_PREPARATION.md  40+ questions, pitches
-│   └── TROUBLESHOOTING.md        common errors and fixes
-├── screenshots/                  add your own screenshots here
+│   ├── TROUBLESHOOTING.md        common errors and fixes
+│   └── WEBAPP_GUIDE.md           full-stack app: architecture, API, run, interview Qs
+├── webapp/                       full-stack dashboard
+│   ├── app.py                    Flask app + REST API routes
+│   ├── datasource.py             Snowflake (live) and CSV (demo) data sources
+│   ├── local_pipeline.py         SQL rules re-implemented in Pandas for demo mode
+│   ├── templates/index.html      dashboard page
+│   └── static/                   css/styles.css, js/app.js, js/charts.js
+├── tests/
+│   └── test_webapp.py            18 pytest API tests
+├── screenshots/                  dashboard screenshots (+ add your Snowflake ones)
 ├── .env.example
 ├── .gitignore
 ├── requirements.txt
@@ -176,6 +202,16 @@ sql/04_data_loading.sql   -- run only SECTION 3 (verify) if you used load_data.p
 sql/05_transformations.sql
 sql/06_data_quality.sql
 sql/07_analytics.sql
+```
+
+```bash
+# VS Code terminal: start the dashboard -> http://127.0.0.1:5000
+python webapp/app.py                 # live mode if .env works, otherwise demo mode
+python -m pytest -v                  # 18 tests
+
+# No Snowflake yet? Demo mode works straight after generating the data:
+#   Windows PowerShell:  $env:DATA_SOURCE="demo"; python webapp/app.py
+#   macOS / Linux:       DATA_SOURCE=demo python webapp/app.py
 ```
 
 ## 9. Sample analytical outputs
@@ -225,11 +261,19 @@ These values were computed locally by `scripts/validate_data.py` from the CSV fi
 - 84 registered customers never placed an order — a ready-made re-engagement list.
 - UPI is the most popular payment method (3,193 of 8,026 completed orders).
 
-> Customer names in the shipped CSVs come from the script's built-in name list. If you regenerate with Faker installed, names and emails change; every number above stays the same because they come from a separate seeded generator.
+> Customer names in the shipped CSVs were generated with Faker (`en_IN`). Without Faker the script falls back to a built-in name list, so names and emails change; every number above stays the same because they come from a separate seeded generator.
 
 ## 10. Screenshots
 
-Add screenshots from your own run to `screenshots/` (see `screenshots/README.md` for the list):
+**Web dashboard** (captured in demo mode from the shipped CSVs):
+
+| Customer drill-down | Data quality |
+|---|---|
+| ![Customer detail](screenshots/dashboard_customer_detail.png) | ![Data quality](screenshots/dashboard_data_quality.png) |
+| **Dark mode** | **Mobile** |
+| ![Dark mode](screenshots/dashboard_dark_mode.png) | ![Mobile](screenshots/dashboard_mobile.png) |
+
+**Snowflake** — add screenshots from your own run to `screenshots/` (see `screenshots/README.md` for the list):
 
 | | |
 |---|---|
@@ -246,7 +290,7 @@ Add screenshots from your own run to `screenshots/` (see `screenshots/README.md`
 - Load from cloud storage (S3/Azure Blob) with an external stage and Snowpipe for continuous ingestion.
 - Move SQL models to dbt for testing, documentation and lineage graphs.
 - Slowly Changing Dimension (SCD Type 2) for customer address history.
-- A date dimension and a Streamlit-in-Snowflake or Power BI dashboard.
+- A date dimension; user login (SSO) and deployment of the dashboard with Gunicorn + Docker.
 - Unit tests with pytest for the Python scripts and CI on every push.
 - Role-based access control with a dedicated least-privilege role (template in `01_database_setup.sql`).
 
@@ -257,4 +301,5 @@ None of these are implemented; they are listed as natural next steps.
 | Step | Runs locally? |
 |---|---|
 | `generate_data.py`, `validate_data.py`, `load_data.py --dry-run` | Yes |
-| `load_data.py` (real load), all `sql/*.sql` scripts | Needs a Snowflake account |
+| Web app in demo mode, `pytest` (18 tests) | Yes |
+| `load_data.py` (real load), all `sql/*.sql` scripts, web app in live mode | Needs a Snowflake account |

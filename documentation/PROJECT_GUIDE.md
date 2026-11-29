@@ -41,6 +41,7 @@ On macOS/Linux, if `python` is not found, use `python3` (and `pip3`).
 22. [GitHub upload](#22-github-upload)
 23. [Cost control and cleanup](#23-cost-control-and-cleanup)
 24. [What needs a live Snowflake account](#24-what-needs-a-live-snowflake-account)
+25. [Full-stack web dashboard](#25-full-stack-web-dashboard)
 
 ---
 
@@ -54,7 +55,8 @@ On macOS/Linux, if `python` is not found, use `python3` (and `pip3`).
 | 2:30 – 4:00 | Transformations, data quality, analytics | 16–18 |
 | 4:00 – 5:00 | Run all tests, take screenshots | 20 |
 | 5:00 – 5:30 | Push to GitHub | 22 |
-| 5:30 – 8:00 | Read CONCEPTS_EXPLAINED.md and INTERVIEW_PREPARATION.md; optional step 19 | — |
+| 5:30 – 6:30 | Run the web dashboard and its tests | 25 |
+| 6:30 – 8:00 | Read CONCEPTS_EXPLAINED.md, INTERVIEW_PREPARATION.md, WEBAPP_GUIDE.md; optional step 19 | — |
 
 ---
 
@@ -509,6 +511,8 @@ Run these after the matching step. "Expected" values are for the CSV files shipp
 | T15 | Analytics objects agree | Script 07 query 4.14 | `ALL_MATCH = TRUE` |
 | T16 | Monthly figures match | `SELECT * FROM ANALYTICS.MONTHLY_SALES ORDER BY month;` vs Part C MONTHLY_SALES | Same 12 rows (e.g. 2025-01: 555 orders, 3,966,175.00) |
 | T17 | *(Optional)* MERGE idempotent | Script 08 run twice | 1st: 200 inserted / 20 updated; 2nd: 0 / 0 |
+| T18 | Web API tests | [VS Code terminal] `python -m pytest -v` | `18 passed` |
+| T19 | Dashboard matches Snowflake | Live mode: Overview KPI "Total revenue" tooltip/sub-text vs script 07 query 4.1 | ₹5,47,48,380.00 in both (Indian digit grouping of 54,748,380.00) |
 
 **Hand-check of one revenue value (T14 by hand)**
 ```sql
@@ -695,5 +699,49 @@ DROP WAREHOUSE IF EXISTS RETAIL_WH;
 | `load_data.py --dry-run` | Yes — no connection made |
 | `load_data.py` (real load and `--incremental`) | No — needs Snowflake |
 | `sql/01` … `sql/07`, `sql/optional/08` | No — Snowflake SQL, run in a worksheet |
+| Web app in demo mode + `pytest` | Yes — tested, including a headless-browser check of every tab |
+| Web app in live mode | No — needs Snowflake |
 
 The expected Snowflake results in this guide come from `validate_data.py`, which applies the same rules as the SQL in Pandas. They are the values your Snowflake run should match; they are not screenshots of a Snowflake run.
+
+---
+
+## 25. Full-stack web dashboard
+
+The `webapp/` folder adds a Flask REST API and a browser dashboard on top of the warehouse. Full details: [WEBAPP_GUIDE.md](WEBAPP_GUIDE.md).
+
+### 25.1 Install (once) — **[VS Code terminal]**
+`requirements.txt` already includes Flask and pytest. If you installed it before this step, run `pip install -r requirements.txt` again.
+
+### 25.2 Demo mode (works before Snowflake is set up) — **[Python]**
+```bash
+# Windows PowerShell
+$env:DATA_SOURCE="demo"; python webapp/app.py
+# macOS / Linux
+DATA_SOURCE=demo python webapp/app.py
+```
+Expected terminal output:
+```
+  Data source : DEMO  (DATA_SOURCE=demo)
+  Dashboard   : http://127.0.0.1:5000
+```
+Open the address in your browser. The header badge shows **Demo · local CSV**. Stop the server with **Ctrl+C**.
+
+### 25.3 Live mode (after steps 15–18) — **[Python]**
+```bash
+python webapp/app.py
+```
+With a working `.env`, the badge shows **Live · Snowflake** and every number comes from `RETAIL_DB.ANALYTICS` / `TRANSFORMED`. Remove `DATA_SOURCE` from the terminal first (PowerShell: `Remove-Item Env:DATA_SOURCE`; macOS/Linux: `unset DATA_SOURCE`), or set `DATA_SOURCE=auto` in `.env`.
+
+### 25.4 Walk through the dashboard
+1. **Overview** — KPI tiles (₹5.5Cr revenue, 8,026 completed orders, ₹6,821 AOV, 11.59% cancellations). Hover a monthly bar for orders, AOV and month-over-month growth; click **Show table** for the numbers.
+2. **Customers** — type `pune` in Search (63 customers), choose Segment **Platinum**, click a row to open the detail drawer.
+3. **Products** — filter Category **Books**, change Sort.
+4. **Data quality** — reconciliation shows 10,000 = 9,955 + 45; the report shows 15 pass / 4 warn / 8 fail with every TRANSFORMED and RECONCILIATION check PASS; filter rejected records by reason and open the JSON.
+5. Try the API directly: `http://127.0.0.1:5000/api/kpis`, `/api/customers?search=pune`, `/api/products?sort=bogus` (returns a 400 error message).
+
+### 25.5 Test — **[VS Code terminal]**
+```bash
+python -m pytest -v
+```
+Expected: `18 passed`.

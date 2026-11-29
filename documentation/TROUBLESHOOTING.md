@@ -150,7 +150,23 @@ Causes and fixes:
 
 ---
 
-## 10. Still stuck?
+## 10. Web dashboard (webapp/app.py)
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `ModuleNotFoundError: No module named 'flask'` | Requirements installed before the web app was added, or venv not active | Activate the venv, `pip install -r requirements.txt` |
+| `ModuleNotFoundError: No module named 'webapp'` | Started from inside the `webapp/` folder | Run from the project root: `python webapp/app.py` |
+| Badge says **Demo** but you expected Snowflake | `DATA_SOURCE=demo` is still set, or the connection failed | Hover the badge to read the reason. Clear the variable (`Remove-Item Env:DATA_SOURCE` / `unset DATA_SOURCE`), check `.env`, or use `DATA_SOURCE=snowflake` to see the error |
+| `Address already in use` / port 5000 busy (macOS AirPlay uses 5000) | Another program uses the port | `PORT=5050 python webapp/app.py` (PowerShell: `$env:PORT="5050"; python webapp/app.py`) |
+| Red banner "Could not load data: The data source is unavailable" | Snowflake query failed (warehouse, permissions, tables missing) | Read the terminal log; make sure scripts 05–07 ran and the role in `.env` is SYSADMIN |
+| Data quality tab says "No run found" | `sql/06_data_quality.sql` not run yet | Run it in a worksheet, then refresh |
+| Numbers don't change after re-running the SQL | 60-second cache in live mode | Wait a minute or restart the app; set `CACHE_SECONDS=0` while developing |
+| Live mode asks for MFA / fails with MFA | MFA passcodes expire too fast for a server | Use key-pair authentication (§3.4 Option B) |
+| `pytest` collects 0 tests | Run from the wrong folder | Run `python -m pytest -v` from the project root |
+
+---
+
+## 11. Still stuck?
 
 - Re-read the step in `PROJECT_GUIDE.md` — most issues come from skipping a step or running a script out of order.
 - In Snowsight, **Monitoring → Query History** shows every statement with its full error message.

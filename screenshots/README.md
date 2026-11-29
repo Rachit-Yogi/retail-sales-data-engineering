@@ -13,3 +13,10 @@ so the links in the main README.md work:
 | `06_top_products.png` | Top 10 rows of `ANALYTICS.PRODUCT_PERFORMANCE` |
 
 Only use screenshots from your own run. Do not include your account URL or user name.
+
+## Dashboard screenshots (already included)
+
+`dashboard_overview.png`, `dashboard_customer_detail.png`, `dashboard_data_quality.png`,
+`dashboard_dark_mode.png` and `dashboard_mobile.png` were captured from the web app
+running in **demo mode** on the CSV files in this repository (the header badge says "Demo · local CSV").
+After you connect Snowflake you can replace them with live-mode screenshots.
